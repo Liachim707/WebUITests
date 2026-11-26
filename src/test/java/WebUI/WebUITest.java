@@ -7,9 +7,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
-import static com.codeborne.selenide.Selenide.open;
 
 public class WebUITest {
 
@@ -19,30 +17,33 @@ public class WebUITest {
         Configuration.pageLoadTimeout = 30_000;
     }
 
-    @Test
-    public void authorization() {
+    private void login() {
         Selenide.open("https://www.saucedemo.com/");
         $("#user-name").setValue("standard_user");
-
         $("#password").setValue("secret_sauce");
-
         $("#login-button").click();
+    }
 
-        $("[data-test='title']").shouldBe(visible);
+    @Test
+    public void authorization() {
+        login();
+
+        $("[data-test='title']").shouldHave(Condition.exactText("Products"));
     }
 
     @Test
     public void productpage() {
-        Selenide.open("https://www.saucedemo.com/");
-        $("#user-name").setValue("standard_user");
+        login();
 
-        $("#password").setValue("secret_sauce");
-
-        $("#login-button").click();
+        String productName = $(".inventory_item_name")
+                .shouldBe(Condition.visible)
+                .getText();
 
         $(".inventory_item_name").click();
 
-        $(".inventory_details_name").shouldBe(visible);
+        $(".inventory_details_name")
+                .shouldBe(Condition.visible)
+                .shouldHave(Condition.exactText(productName));
     }
 
     @AfterAll
